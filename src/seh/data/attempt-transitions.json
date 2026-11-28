@@ -1,0 +1,111 @@
+{
+  "status": "candidate",
+  "transitions": [
+    {
+      "from": "reserved",
+      "to": "launch_intent",
+      "trigger": "persist_launch_intent",
+      "required_guards": [
+        "current_readiness",
+        "lease",
+        "fence",
+        "budget"
+      ]
+    },
+    {
+      "from": "launch_intent",
+      "to": "running",
+      "trigger": "observe_launch",
+      "required_guards": [
+        "matching_process_receipt"
+      ]
+    },
+    {
+      "from": "launch_intent",
+      "to": "uncertain",
+      "trigger": "lose_launch_receipt",
+      "required_guards": [
+        "persist_uncertainty"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "stopping",
+      "trigger": "request_interrupt",
+      "required_guards": [
+        "authorized_attempt_scope"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "quiescent",
+      "trigger": "observe_exit",
+      "required_guards": [
+        "qualified_quiescence"
+      ]
+    },
+    {
+      "from": "running",
+      "to": "uncertain",
+      "trigger": "lose_observability",
+      "required_guards": [
+        "persist_uncertainty"
+      ]
+    },
+    {
+      "from": "stopping",
+      "to": "quiescent",
+      "trigger": "observe_stop",
+      "required_guards": [
+        "qualified_quiescence"
+      ]
+    },
+    {
+      "from": "stopping",
+      "to": "uncertain",
+      "trigger": "unconfirmed_stop",
+      "required_guards": [
+        "persist_uncertainty"
+      ]
+    },
+    {
+      "from": "uncertain",
+      "to": "quiescent",
+      "trigger": "reconcile_effect",
+      "required_guards": [
+        "qualified_identity_and_quiescence"
+      ]
+    },
+    {
+      "from": "quiescent",
+      "to": "captured",
+      "trigger": "freeze_candidate",
+      "required_guards": [
+        "scope_and_snapshot_stable"
+      ]
+    },
+    {
+      "from": "captured",
+      "to": "terminal",
+      "trigger": "record_adjudication",
+      "required_guards": [
+        "record_outcome_not_acceptance"
+      ]
+    },
+    {
+      "from": "quiescent",
+      "to": "terminal",
+      "trigger": "record_failed_attempt",
+      "required_guards": [
+        "no_candidate_and_failure_recorded"
+      ]
+    }
+  ],
+  "global_guards": [
+    "current run generation",
+    "matching attempt identity and fence",
+    "authorized command source",
+    "durable idempotency receipt"
+  ],
+  "note": "Run, candidate, evidence and promotion states are separate. No transition here confers acceptance."
+}

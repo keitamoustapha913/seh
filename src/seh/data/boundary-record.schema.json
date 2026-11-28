@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "observation"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "claim_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "collector_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1
+        },
+        "collection_state": {
+          "enum": [
+            "collected",
+            "failed",
+            "unsupported",
+            "uncertain"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "subject",
+        "claim_ref",
+        "collector_ref",
+        "artifact_refs",
+        "collection_state",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "adjudication"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "claim_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 0
+        },
+        "adjudicator_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "outcome": {
+          "enum": [
+            "SUPPORTED",
+            "CONTRADICTED",
+            "INCONCLUSIVE",
+            "UNSUPPORTED",
+            "STALE",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "adequacy_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "subject",
+        "claim_ref",
+        "observation_refs",
+        "adjudicator_ref",
+        "outcome",
+        "adequacy_ref",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "promotion_intent"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "command_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "expected_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "managed_ref": {
+          "type": "string",
+          "pattern": "^refs/seh/[A-Za-z0-9_.-]+$"
+        },
+        "expected_old_oid": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "target_oid": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "adjudication_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "command_id",
+        "subject",
+        "expected_generation",
+        "managed_ref",
+        "expected_old_oid",
+        "target_oid",
+        "adjudication_refs"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "event"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "attempt_ref": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "enum": [
+            "agent_diagnostic",
+            "adapter_observation",
+            "controller_receipt",
+            "verifier_observation",
+            "operator_action"
+          ]
+        },
+        "event_type": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "payload_ref": {
+          "$ref": "#/$defs/ref"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "sequence",
+        "run_ref",
+        "attempt_ref",
+        "authority",
+        "event_type",
+        "payload_ref"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "ref": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "baseline_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "context_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "contract_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "candidate_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "environment_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "attempt_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "baseline_ref",
+        "policy_ref",
+        "context_ref",
+        "contract_ref",
+        "candidate_ref",
+        "environment_ref",
+        "attempt_ref",
+        "fence"
+      ],
+      "additionalProperties": false
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
