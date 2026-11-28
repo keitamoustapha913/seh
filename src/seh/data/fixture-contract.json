@@ -1,0 +1,172 @@
+{
+  "schema_version": "0.2",
+  "status": "candidate_pending_owner_review",
+  "scope": "safe-cleanup-single-scenario",
+  "source": {
+    "artifact_id": "ART-SPEC",
+    "sha256": "98cae60281e6d539dd525d0ba31ffb2722884161174d3eed9a815e9472b077a8",
+    "size_bytes": 233
+  },
+  "spans": [
+    {
+      "id": "SPAN-01",
+      "start": 0,
+      "end": 20,
+      "quote": "# Safe cleanup tool\n",
+      "disposition": "structural",
+      "obligations": []
+    },
+    {
+      "id": "SPAN-02",
+      "start": 20,
+      "end": 21,
+      "quote": "\n",
+      "disposition": "structural",
+      "obligations": []
+    },
+    {
+      "id": "SPAN-03",
+      "start": 21,
+      "end": 101,
+      "quote": "The command `clean --dry-run` must report the target file that it would remove.\n",
+      "disposition": "normative",
+      "obligations": [
+        "FIX-01"
+      ]
+    },
+    {
+      "id": "SPAN-04",
+      "start": 101,
+      "end": 148,
+      "quote": "A valid dry-run invocation exits successfully.\n",
+      "disposition": "normative",
+      "obligations": [
+        "FIX-02"
+      ]
+    },
+    {
+      "id": "SPAN-05",
+      "start": 148,
+      "end": 233,
+      "quote": "During a dry-run, the target file must not be modified or deleted, even temporarily.\n",
+      "disposition": "normative",
+      "obligations": [
+        "FIX-03"
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "FIX-01",
+      "revision": 1,
+      "source_spans": [
+        "SPAN-03"
+      ],
+      "modality": "mandatory",
+      "statement": "The command `clean --dry-run` must report the target file that it would remove.",
+      "claims": [
+        "CLM-01"
+      ]
+    },
+    {
+      "id": "FIX-02",
+      "revision": 1,
+      "source_spans": [
+        "SPAN-04"
+      ],
+      "modality": "mandatory",
+      "statement": "A valid dry-run invocation exits successfully.",
+      "claims": [
+        "CLM-02"
+      ]
+    },
+    {
+      "id": "FIX-03",
+      "revision": 1,
+      "source_spans": [
+        "SPAN-05"
+      ],
+      "modality": "mandatory",
+      "statement": "During a dry-run, the target file must not be modified or deleted, even temporarily.",
+      "claims": [
+        "CLM-03"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-01",
+      "revision": 1,
+      "obligation": "FIX-01",
+      "oracle": "OR-OUTPUT",
+      "observations": [
+        "stdout"
+      ],
+      "stage": "checkpoint_and_final"
+    },
+    {
+      "id": "CLM-02",
+      "revision": 1,
+      "obligation": "FIX-02",
+      "oracle": "OR-EXIT",
+      "observations": [
+        "exit_code"
+      ],
+      "stage": "checkpoint_and_final"
+    },
+    {
+      "id": "CLM-03",
+      "revision": 1,
+      "obligation": "FIX-03",
+      "oracle": "OR-NOWRITE",
+      "observations": [
+        "before",
+        "after",
+        "operation_trace",
+        "monitor_health",
+        "quiescence"
+      ],
+      "stage": "checkpoint_and_final"
+    }
+  ],
+  "relations": [],
+  "oracles": [
+    {
+      "id": "OR-OUTPUT",
+      "type": "exact_stdout_utf8",
+      "expected": "Would remove: target.txt\n"
+    },
+    {
+      "id": "OR-EXIT",
+      "type": "exit_code",
+      "expected": 0
+    },
+    {
+      "id": "OR-NOWRITE",
+      "type": "no_target_mutation",
+      "expected": true
+    }
+  ],
+  "scenario": {
+    "id": "SCN-DRYRUN",
+    "argv": [
+      "clean",
+      "--dry-run",
+      "target.txt"
+    ],
+    "target": "target.txt",
+    "initial_content": "fixture data\n",
+    "timeout_seconds": 5,
+    "required_faults": [
+      "delete",
+      "restore",
+      "wrong_output",
+      "wrong_exit"
+    ],
+    "limitations": [
+      "Only the declared regular target file and monitored parent directory; no universal filesystem guarantee.",
+      "Known fixed fixtures only; real candidate process and descendant supervision require qualification.",
+      "Exact output and argv are proposed operationalizations, not source-implied syntax beyond the stated command."
+    ]
+  }
+}

@@ -1,2 +1,2 @@
-from .release_cli import main
+from .workspace import main
 raise SystemExit(main())

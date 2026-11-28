@@ -11,7 +11,7 @@ from .presentation import plain, quoted, verification_observation_line
 from . import general_compilation as gc, implementation_batch as ib, candidate_verification as cv, general_verification as gv, trial
 from . import execution_plan as ep
 
-KINDS=('source','requirements','candidate','diff','evidence','readiness','plan','workers')
+KINDS=('source','requirements','candidate','diff','evidence','diagnostics','readiness','plan','workers')
 PAGE_LINES=60
 PAGE_BYTES=24_000
 MAX_TEXT=128_000
@@ -440,6 +440,11 @@ def _build(store,run,kind,file):
         if 'PROJECT_REVIEW_REQUIRED' in record['reviewed_project_blockers']:
             rows.append('PROJECT_REVIEW_REQUIRED | No reviewed project profile')
         return subject,rows+['','TECHNICAL RECORD']+_json_rows(record)
+    if kind=='diagnostics':
+        from .application import Service
+        v=Service._diagnostics(store,run);subject['journal_through']=store.db.execute('SELECT coalesce(max(seq),0) FROM events WHERE run_id=?',(run,)).fetchone()[0]
+        subject['diagnostics_sha256']=digest(encode(v))
+        return subject,_json_rows(v)
     raise ContractError('Unsupported inspector kind')
 
 

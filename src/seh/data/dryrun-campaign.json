@@ -1,0 +1,141 @@
+{
+  "id": "dryrun-multi-v1",
+  "source_sha256": "98cae60281e6d539dd525d0ba31ffb2722884161174d3eed9a815e9472b077a8",
+  "adapter": "python-cli-target-inotify-v1",
+  "composition": "all_of",
+  "claims": [
+    "CLM-01",
+    "CLM-02",
+    "CLM-03"
+  ],
+  "cases": [
+    {
+      "scenario": {
+        "id": "SCN-DRYRUN",
+        "argv": [
+          "clean",
+          "--dry-run",
+          "target.txt"
+        ],
+        "target": "target.txt",
+        "initial_content": "fixture data\n",
+        "timeout_seconds": 5,
+        "required_faults": [
+          "delete",
+          "restore",
+          "wrong_output",
+          "wrong_exit"
+        ],
+        "limitations": [
+          "Finite regular-file scenarios only; no universal filesystem or input guarantee.",
+          "Native cooperative observations; no containment or authenticated evidence.",
+          "Exact output and argument conventions are proposed operationalizations requiring operator review."
+        ]
+      },
+      "oracles": [
+        {
+          "id": "OR-OUTPUT",
+          "type": "exact_stdout_utf8",
+          "expected": "Would remove: target.txt\n"
+        },
+        {
+          "id": "OR-EXIT",
+          "type": "exit_code",
+          "expected": 0
+        },
+        {
+          "id": "OR-NOWRITE",
+          "type": "no_target_mutation",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "SCN-SPACE",
+        "argv": [
+          "clean",
+          "--dry-run",
+          "report draft.txt"
+        ],
+        "target": "report draft.txt",
+        "initial_content": "",
+        "timeout_seconds": 5,
+        "required_faults": [
+          "delete",
+          "restore",
+          "wrong_output",
+          "wrong_exit"
+        ],
+        "limitations": [
+          "Finite regular-file scenarios only; no universal filesystem or input guarantee.",
+          "Native cooperative observations; no containment or authenticated evidence.",
+          "Exact output and argument conventions are proposed operationalizations requiring operator review."
+        ]
+      },
+      "oracles": [
+        {
+          "id": "OR-OUTPUT",
+          "type": "exact_stdout_utf8",
+          "expected": "Would remove: report draft.txt\n"
+        },
+        {
+          "id": "OR-EXIT",
+          "type": "exit_code",
+          "expected": 0
+        },
+        {
+          "id": "OR-NOWRITE",
+          "type": "no_target_mutation",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "SCN-UNICODE",
+        "argv": [
+          "clean",
+          "--dry-run",
+          "résumé-été.txt"
+        ],
+        "target": "résumé-été.txt",
+        "initial_content": "different content\nλ\n",
+        "timeout_seconds": 5,
+        "required_faults": [
+          "delete",
+          "restore",
+          "wrong_output",
+          "wrong_exit"
+        ],
+        "limitations": [
+          "Finite regular-file scenarios only; no universal filesystem or input guarantee.",
+          "Native cooperative observations; no containment or authenticated evidence.",
+          "Exact output and argument conventions are proposed operationalizations requiring operator review."
+        ]
+      },
+      "oracles": [
+        {
+          "id": "OR-OUTPUT",
+          "type": "exact_stdout_utf8",
+          "expected": "Would remove: résumé-été.txt\n"
+        },
+        {
+          "id": "OR-EXIT",
+          "type": "exit_code",
+          "expected": 0
+        },
+        {
+          "id": "OR-NOWRITE",
+          "type": "no_target_mutation",
+          "expected": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Finite regular-file scenarios only; no universal filesystem or input guarantee.",
+    "Native cooperative observations; no containment or authenticated evidence.",
+    "Exact output and argument conventions are proposed operationalizations requiring operator review."
+  ]
+}

@@ -7,7 +7,8 @@ import fcntl
 import sqlite3
 import stat
 from uuid import uuid4
-from .contracts import ContractError, LocalBoundary, Ref, decode, digest, encode, validate_action
+from .contracts import (ContractError, LocalBoundary, Ref, data, decode, digest,
+                        encode, fixed_contract, raw_spans, validate_action)
 
 SCHEMA_VERSION = 15
 MAX_SOURCE = 2_000_000
@@ -344,11 +345,33 @@ class Store:
                         (run,gen,kind,encode(payload),now()))
 
     def import_source(self, raw, *, expected_sha256, command_id, boundary):
-        """Import selected Markdown through the regular reviewed source workflow."""
+        """Caller supplies the explicitly selected file bytes; no path traversal or shell."""
         if not isinstance(raw, bytes) or digest(raw) != expected_sha256:
             raise ContractError('Source digest does not match selected bytes')
-        from .general_compilation import import_documents
-        return import_documents(self, {'specification.md': raw}, command_id=command_id, boundary=boundary)
+        if not isinstance(boundary, LocalBoundary) or boundary.channel not in ('selected_action','natural_language_proposal','automation_client'):
+            raise ContractError('Unsupported interaction boundary')
+        if not isinstance(command_id,str) or not 1 <= len(command_id) <= 128:
+            raise ContractError('Invalid command identity')
+        spans = raw_spans(raw)
+        contract = fixed_contract(raw)
+        h = digest(encode({'operation':'import_source','source_sha256':expected_sha256}))
+        with self.tx():
+            prev = self._replay(command_id,boundary,h)
+            if prev is not None: return prev
+            source = self._put('source',raw)
+            span_ref = self._put('source_inventory',encode(contract['spans'] if contract else spans))
+            contract_ref = self._put('fixture_contract',data('fixture-contract.json')) if contract else None
+            baseline = self._put('baseline',encode({'schema_version':'foundation-0.1',
+                'source_ref':source,'span_ref':span_ref,'contract_ref':contract_ref,
+                'semantic_status':'candidate_pending_review' if contract else 'unreviewed',
+                'approved':False}))
+            policy = self._put('policy',encode(POLICY))
+            run = new_id('RUN'); project = new_id('PRJ')
+            self.db.execute('INSERT INTO runs VALUES(?,?,?,?,?,?,?)',
+                            (run,project,0,'review_required',encode(baseline),encode(policy),now()))
+            self._event(run,0,'source_imported',{'baseline_ref':baseline,'source_ref':source})
+            return self._receipt(command_id,boundary,h,{'run_ref':run,'project_ref':project,
+                                 'generation':0,'status':'review_required','baseline_ref':baseline})
 
     def snapshot(self, run_id):
         row = self.db.execute('SELECT * FROM runs WHERE id=?',(run_id,)).fetchone()
@@ -365,11 +388,15 @@ class Store:
                 raise ContractError('Source inventory inconsistent')
             pos = s['end']
         if pos != len(raw): raise ContractError('Source inventory incomplete')
+        contract = None
         if baseline['contract_ref'] is not None:
-            raise ContractError('Engineering fixture contracts are outside the stable source workflow')
+            candidate = self.artifact(baseline['contract_ref'],'fixture_contract')
+            contract = fixed_contract(raw)
+            if contract is None or candidate != data('fixture-contract.json') or spans != contract['spans']:
+                raise ContractError('Fixed fixture contract does not match stored source')
         result = {'run_ref':row['id'],'project_ref':row['project_ref'],'generation':row['generation'],
                 'state':row['state'],'baseline_ref':b,'policy_ref':p,'source_ref':baseline['source_ref'],
-                'source_bytes':len(raw),'spans':spans,'contract':None,
+                'source_bytes':len(raw),'spans':spans,'contract':contract,
                 'semantic_status':baseline['semantic_status'], 'approved':False,
                 'blockers':['Semantic and oracle approval pending',
                     'Production dispatch disabled; separate disposable Codex trial remains unqualified',
